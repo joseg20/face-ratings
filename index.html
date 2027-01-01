@@ -149,7 +149,7 @@ summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
 <script>
 (async () => {
 'use strict';
-const {pay: PAY, minutes: MINUTES, team: TEAM, files: FILES} = window.SURVEY;
+const {minutes: MINUTES, files: FILES} = window.SURVEY;
 const SAVE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/save' : window.SURVEY.save;
 const $ = s => document.querySelector(s), stage = $('#stage');
 const WORDS = ['Not at all', 'Slightly', 'Moderately', 'Considerably', 'Completely'], LETTERS = 'ABCDEF';
@@ -296,14 +296,12 @@ function ratings(id) {
 const VIEW = {
   welcome: () => `<section class="hello"><div>
     <h1 tabindex="-1">Rate the movements of an animated face</h1>
-    <p class="lead">This is a research study about how people see the movements of animated faces. You will watch ${VIDEOS} short videos of a gray 3D face in a conversation and answer three questions about each one. It takes about ${MINUTES} minutes, including short breaks.</p>
+    <p class="lead">This is a study by CENIA, a research center in Chile, about how people see the movements of animated faces. You will watch ${VIDEOS} short videos of a gray 3D face in a conversation and answer three questions about each one. It takes about ${MINUTES} minutes, including short breaks.</p>
     <dl><div><dt>You need</dt><dd>A computer and headphones. Phones and tablets do not work.</dd></div>
-      <div><dt>You are paid</dt><dd>${PAY} through Prolific. We review your answers within 48 hours.</dd></div>
       <div><dt>Attention checks</dt><dd>There are two. Each one tells you which number to choose.</dd></div>
       <div><dt>What we keep</dt><dd>Your ratings, your comment if you write one, the time you take, your browser and window size, and your Prolific ID. We do not ask for your name or email.</dd></div>
       <div><dt>How we use it</dt><dd>For academic research. Only our team can see the Prolific IDs, and we delete them when the research is published. We may share the ratings without the IDs.</dd></div>
-      <div><dt>You can stop</dt><dd>At any time. Close this page and select “Stop without completing” on Prolific. If you want us to delete your answers, send us a message there.</dd></div>
-      <div><dt>Who we are</dt><dd>${TEAM}. You can write to us on Prolific.</dd></div></dl>
+      <div><dt>You can stop</dt><dd>At any time. Close this page and select “Stop without completing” on Prolific. If you have a question or want us to delete your answers, send us a message there.</dd></div></dl>
     <label class="agree"><input type="checkbox" id="agree"><span>I am 18 or older, I have read this page, and I agree to take part.</span></label>
     <div class="two"><button class="go" data-next disabled>Start</button><button class="plain" data-to="no">I do not want to take part</button></div>
     <p class="say" id="say" aria-live="polite" hidden></p></div>
