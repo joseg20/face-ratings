@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Rate the movements of an animated face</title>
+<link rel="icon" href="data:,">
+<style>
+/* One light palette for everybody: all raters have to see the same page, and the videos have a white ground.
+   The colors are those of the bars in the videos: teal is the person shown, blue the other one, orange is what comes now. */
+:root{color-scheme:light;--ink:#17191d;--soft:#555b67;--line:#d8dae0;--field:#f2f2f4;--now:#c2410c;--warm:#fff3ec;--this:#0b8067;--deep:#0a5a4a;--other:#2b6cb0;
+  --tall:clamp(380px,calc(100vh - 205px),560px);--play:44px;--dot:42px;--air:9px;--row:8px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{flex:1 0 auto;display:flex;flex-direction:column}
+h1{margin:0;font-size:38px;line-height:1.12;letter-spacing:-.012em;text-wrap:balance}
+h1:focus{outline:0}
+h2{margin:0;font-size:20px;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+svg{display:block;fill:currentColor}
+
+.page{width:min(100%,1300px);margin:0 auto;padding:44px 40px 64px;display:grid;gap:26px}
+.lead{font-size:19px;max-width:64ch;color:var(--soft)}
+.go{justify-self:start;min-height:52px;padding:0 30px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:18px}
+.go:hover{background:#34373f}
+.go:disabled{background:#e3e4e8;color:#6c717d}
+.plain{border:0;background:none;padding:10px 0;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
+.big{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--now);color:#fff;font-weight:700;font-size:18px;white-space:nowrap}
+.big:hover{background:#a5360a}
+.say{color:var(--now);font-weight:600;min-height:1.5em}
+
+/* first page */
+.hello{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.hello>div:first-child{justify-self:end;align-self:center;width:min(100%,760px);padding:32px 48px;display:grid;gap:20px}
+.pic{background:var(--deep);display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.pic img{display:block;width:min(94%,600px);height:auto}
+dl{margin:0;display:grid;gap:9px}
+dl div{display:grid;grid-template-columns:9.4em minmax(0,1fr);gap:4px 14px}
+dt{font-weight:700}
+dd{margin:0;color:var(--soft)}
+.agree{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-weight:600}
+.agree input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--ink)}
+.two{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+
+/* sound, comment, last page */
+.ask{background:var(--field);border-radius:14px;padding:32px;display:grid;gap:20px;justify-items:start;max-width:720px}
+.pick{display:grid;gap:4px}
+.pick label{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:40px}
+.pick input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+textarea{min-height:110px;resize:vertical;border:2px solid #8d929e;border-radius:10px;background:#fff;padding:10px 14px;width:min(100%,720px)}
+.bye{flex:1;background:var(--deep);color:#fff;display:grid;align-content:center}
+.bye .page{gap:22px}
+.bye p{max-width:66ch;font-size:18px}
+.bye .go{background:#fff;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.bye small{font-size:14px;opacity:.85}
+
+/* instructions */
+.how{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:start}
+.how>div{display:grid;gap:18px}
+.how p{max-width:68ch}
+.how img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.qs{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.qs li{border-top:2px solid var(--ink);padding-top:12px;display:grid;gap:4px}
+.qs p{color:var(--soft)}
+.scale{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:600}
+.key{display:inline-block;width:1.5em;height:.72em;border-radius:3px;margin-inline-end:.4em;vertical-align:baseline}
+
+/* a page of ratings */
+.rating{padding-block:26px 40px;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline}
+.top h1{font-size:32px}
+.top p{color:var(--soft)}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;flex-basis:100%;margin-top:6px}
+.steps i{height:6px;border-radius:3px;background:#e1e3e8}
+.steps i.on{background:var(--ink)}
+.rate{display:grid;grid-template-columns:calc(var(--tall)*7/9) minmax(0,1fr);gap:40px;align-items:start}
+.player{display:grid;gap:10px;position:sticky;top:14px}
+.screen{position:relative;height:var(--tall);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.screen video{display:block;width:100%;height:100%;object-fit:contain}
+.screen .big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 6px 24px #0003}
+.screen .wait{position:absolute;inset:auto 0 0;background:var(--ink);color:#fff;padding:10px 16px;font-size:15px}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.cap{font-weight:600;line-height:1.3}
+.again{flex:none;min-height:42px;padding:0 18px;border:1px solid #8d929e;border-radius:999px;background:#fff;font-weight:600}
+.again:hover{border-color:var(--ink)}
+.row{border-top:1px solid var(--line);padding:var(--row) 16px;scroll-margin-block:14px}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+.row.now{background:var(--warm)}
+.who{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px}
+.who span{flex:1}
+.who b{font-size:20px;color:var(--soft)}
+.play{flex:none;width:var(--play);height:var(--play);padding:0;border-radius:50%;border:2px solid #dcdee3;background:none;color:#a9adb7;display:grid;place-items:center}
+.next .play{background:var(--now);border-color:var(--now);color:#fff}
+.next .play:hover{background:#a5360a}
+.shut .who{color:#747986}
+.q{padding:var(--air) 0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:center}
+.q p{font-weight:600;line-height:1.3;text-wrap:balance}
+.q.check p{color:var(--now)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}
+.n{position:relative;display:grid;justify-items:center;gap:2px;cursor:pointer}
+.n input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.n span{width:var(--dot);height:var(--dot);border:2px solid #8d929e;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#fff}
+.n:hover span{border-color:var(--ink)}
+.n input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.n input:focus-visible+span{outline:3px solid var(--now);outline-offset:2px}
+.n small{font-size:13.5px;line-height:1.35}
+.verdict{padding:4px 0 10px;color:var(--deep);font-weight:600}
+.foot{display:flex;gap:16px 32px;align-items:flex-start;justify-content:space-between;padding-top:20px;scroll-margin-block:14px}
+.foot details{max-width:72ch;flex:1}
+.foot details>*{margin-bottom:12px}
+summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
+
+/* a small laptop: the six videos and the open questions fit without scrolling */
+@media(max-height:800px){
+  :root{--tall:clamp(360px,calc(100vh - 156px),560px);--play:36px;--dot:37px;--air:5px;--row:5px}
+  .rating{padding-block:16px 20px;gap:14px}
+  .top h1{font-size:28px}
+  .n small{font-size:13px}
+  .foot{padding-top:12px}
+  .hello>div:first-child{padding-block:22px;gap:15px}
+  .hello h1{font-size:33px}
+  .hello .lead{font-size:18px}
+  .hello dl{gap:6px;font-size:16px}
+}
+
+/* a window that is too narrow, and the bar of a visit without a participant */
+#narrow{display:none}
+@media(max-width:979px){#narrow.on{position:fixed;inset:0;z-index:9;background:#fff;display:grid;place-content:center;gap:14px;padding:32px;text-align:center}}
+#bar{background:var(--ink);color:#fff;font-size:15px;padding:6px 24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#bar span{margin-inline-end:auto}
+#bar button,#bar select{min-height:34px;border:1px solid #565b66;border-radius:8px;background:#272a31;color:#fff;padding:0 12px}
+#bar button[aria-pressed=true]{background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="bar" hidden><span>Preview. Participants do not see this bar, and nothing here counts.</span><button id="free" aria-pressed="false">Skip the videos</button><select id="jump" aria-label="Go to a page"></select><button id="anew">Start over</button></div>
+<main id="stage"></main>
+<div id="narrow"><h1>Please make this window wider</h1><p class="lead">The face and the questions have to fit side by side.</p></div>
+<script src="config.js"></script>
+<script>
+(async () => {
+'use strict';
+const {pay: PAY, minutes: MINUTES, team: TEAM, files: FILES} = window.SURVEY;
+const SAVE = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/save' : window.SURVEY.save;
+const $ = s => document.querySelector(s), stage = $('#stage');
+const WORDS = ['Not at all', 'Slightly', 'Moderately', 'Considerably', 'Completely'], LETTERS = 'ABCDEF';
+const Q = {
+  humanlike: 'How humanlike are the movements of this face?',
+  expressive: 'How expressive are the movements of this face?',
+  speaking: 'How much do the movements of the face fit the speech?',
+  listening: 'How attentive is the character to the other person\'s speech?'
+};
+const PLAY = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.2v15.6a1 1 0 0 0 1.5.9l13-7.8a1 1 0 0 0 0-1.8l-13-7.8A1 1 0 0 0 4 2.2z"/></svg>';
+const SENTENCES = ['She is surfing the waves.', 'The music is gentle.', 'They\'re hiking in the mountains.', 'The lamp is next to the sofa.'], HEARD = 2;
+const PRACTICE = [
+  {file: 'practice_1.mp4', bytes: 895494, kind: 'speaking', verdict: 'This is a very good example. The movements are smooth, and they fit what you hear.'},
+  {file: 'practice_2.mp4', bytes: 955552, kind: 'listening', verdict: 'This is a very bad example. The face jumps, and it does not react to what you hear.'}];
+const PAGES = 8, VIDEOS = 48, BREAKS = [3, 6];
+
+/* who is here: Prolific adds its three values to the address, and "part" says if this is the pilot or the study. "?preview" is for the authors. */
+const clean = x => (x || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+const store = {get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* the page still works */ } }};
+const address = new URLSearchParams(location.search.slice(1).replaceAll('?', '&')), preview = address.has('preview');
+const part = preview ? 'preview' : clean(address.get('part')) || 'study', study = clean(address.get('STUDY_ID')), session = clean(address.get('SESSION_ID'));
+let me = clean(address.get('PROLIFIC_PID'));
+if (preview) { me = store.get('faces-preview') || 'preview-' + Math.random().toString(36).slice(2, 10); store.set('faces-preview', me); }
+const SHELF = `faces-1-${part}-${me}`;
+
+/* everything that closing or reloading the page must not lose */
+const S = {v: 1, at: 'welcome', place: 0, agreed: '', tries: 0, cur: {}, marks: {}, plays: {}, secs: {}, ms: {}, left: 0, comment: '', done: false, code: ''};
+try { const old = JSON.parse(store.get(SHELF)); if (old?.v === 1) Object.assign(S, old); } catch { /* a new visit */ }
+const keep = () => store.set(SHELF, JSON.stringify(S));
+let plan = null, free = false;
+const read = async () => { const r = await fetch('study.json'); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+const STEPS = ['welcome', 'sound', 'instructions', 'practice'];
+for (let k = 1; k <= PAGES; k++) { STEPS.push(`page-${k}`); if (BREAKS.includes(k)) STEPS.push(`break-${k}`); }
+STEPS.push('comment', 'end');
+
+const number = id => +id.split('-')[1], rates = id => id === 'practice' || id.startsWith('page-');
+const mine = () => plan.people[S.place - 1];
+const films = id => id === 'practice' ? PRACTICE : mine().pages[number(id) - 1].videos.map(code => ({file: `${FILES}${code}.mp4`, bytes: plan.bytes[code], kind: mine().pages[number(id) - 1].kind}));
+const label = (id, i) => id === 'practice' ? `Example ${i + 1}` : `Video ${LETTERS[i]}`;
+const check = (id, i) => id === 'practice' ? 0 : (mine().checks.find(c => c[0] === number(id) && c[1] === i + 1) || [0, 0, 0])[2];
+const marks = (id, i) => ((S.marks[id] ??= [])[i] ??= []);
+const rated = (id, i) => { const m = marks(id, i); for (let j = 0; j < (check(id, i) ? 4 : 3); j++) if (!m[j]) return false; return true; };
+const seen = (id, i) => !!S.plays[id]?.[i]?.end;
+const complete = id => films(id).every((_, i) => rated(id, i));
+
+/* what is saved: one line for each video that has its ratings */
+function answers() {
+  const ratings = [], checks = [], line = (id, i) => [...[0, 1, 2].map(j => marks(id, i)[j] || 0), S.plays[id]?.[i]?.n || 0, S.secs[id]?.[i] || 0];
+  for (let k = 1; k <= PAGES; k++) mine().pages[k - 1].videos.forEach((code, i) => {
+    const id = `page-${k}`, asks = check(id, i);
+    if (!rated(id, i)) return;
+    ratings.push([k, LETTERS[i], mine().pages[k - 1].clip, code, ...line(id, i)]);
+    if (asks) checks.push([k, LETTERS[i], asks, marks(id, i)[3]]);
+  });
+  return {agreed: S.agreed, ratings, checks, practice: PRACTICE.map((_, i) => line('practice', i)), sound: S.tries, left: S.left, comment: S.comment,
+    seconds: Object.fromEntries(Object.entries(S.ms).map(([k, v]) => [k, Math.round(v / 1000)])), window: [innerWidth, innerHeight, devicePixelRatio], browser: navigator.userAgent.slice(0, 240)};
+}
+async function send(body, times, more) {
+  if (!SAVE && preview) return {place: S.place || 1, done: !!body.done};              /* a preview before the sheet exists */
+  for (let k = 1; ; k++) {
+    try {
+      const r = await fetch(SAVE, {method: 'POST', credentials: 'omit', body: JSON.stringify({part, participant: me, study, session, ...body}), signal: AbortSignal.timeout(30000), ...more});
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.message);
+      return d;
+    } catch (e) { if (k >= times) throw e; await new Promise(f => setTimeout(f, 1000 * 2 ** k)); }
+  }
+}
+const save = (done, times) => send({what: 'save', place: S.place, done, answers: answers()}, times);
+/* Somebody who leaves usually does it from the tab of Prolific, so a page that nobody looks at may give its place to another person. It is theirs again as
+   soon as they look at it. */
+const here = () => { if (S.agreed && !S.done) send({what: document.hidden ? 'left' : 'here'}, 1, {keepalive: true}).catch(() => {}); };
+setInterval(() => { if (!document.hidden) here(); }, 120000);
+addEventListener('pagehide', () => { if (S.agreed && !S.done) send({what: 'left'}, 1, {keepalive: true}).catch(() => {}); });
+addEventListener('pageshow', e => { if (e.persisted) here(); });
+
+/* the videos are read whole before they play, so that none stops halfway */
+const files = new Map();
+function file(f) {
+  if (files.has(f.file)) return files.get(f.file);
+  const o = {got: 0, size: f.bytes, url: ''};
+  files.set(f.file, o);
+  o.ready = (async () => {
+    for (let k = 0; k < 3 && !o.url; k++) {
+      try {
+        const r = await fetch(f.file);
+        if (!r.ok) throw new Error(r.status);
+        const body = r.body.getReader(), parts = [];
+        for (o.got = 0; ;) {
+          const {done, value} = await body.read();
+          if (done) break;
+          parts.push(value); o.got += value.length; waiting();
+        }
+        o.url = URL.createObjectURL(new Blob(parts, {type: 'video/mp4'}));
+      } catch { await new Promise(f => setTimeout(f, 800 * (k + 1))); }
+    }
+    o.url ||= f.file;                                                               /* then the browser reads it by itself */
+    waiting();
+  })();
+  return o;
+}
+function forget(id) { if (rates(id)) for (const f of films(id)) { const o = files.get(f.file); if (o?.url.startsWith('blob:')) URL.revokeObjectURL(o.url); files.delete(f.file); } }
+
+/* what each page says */
+const five = (name, value) => WORDS.map((w, k) => `<label class="n"><input type="radio" name="${name}" value="${k + 1}" aria-label="${k + 1} ${w}"${value === k + 1 ? ' checked' : ''}><span>${k + 1}</span><small>${w}</small></label>`).join('');
+const bar = k => `<div class="steps" aria-hidden="true">${Array.from({length: PAGES}, (_, j) => `<i${j < k ? ' class="on"' : ''}></i>`).join('')}</div>`;
+const scale = `<div class="scale">${WORDS.map((w, k) => `<span>${k + 1} ${w}</span>`).join('')}</div>`;
+const reading = `<p>You will see short videos of a gray 3D face in a conversation between two people, and you will hear both of them. The bars under the face show who is speaking. <i class="key" style="background:var(--this)"></i>“This person” is the one you see, and <i class="key" style="background:var(--other)"></i>“Other person” is the one you do not see.</p>
+<p>There are eight pages. Each page has six videos, A to F, of the same moment of a conversation. The sound is the same in the six videos, and only the movement changes. On four pages the person you see mostly speaks, and on the other four that person mostly listens.</p>
+<p>Watch each video to the end. Then answer three questions with a number from 1 to 5.</p>${scale}`;
+const questions = `<ul class="qs"><li><h2>${Q.humanlike}</h2><p>Do they look like the movements of a real person?</p></li>
+<li><h2>${Q.expressive}</h2><p>Does the face show emotions or reactions? A face that moves a lot is not always expressive.</p></li>
+<li><h2>${Q.speaking}</h2><p>Only when the person you see mostly speaks. Do the mouth and the rest of the face match what this person says?</p></li>
+<li><h2>${Q.listening}</h2><p>Only when the person you see mostly listens. Does this person seem to follow what the other person says?</p></li></ul>`;
+const ending = `<p>There are no right or wrong answers. Judge the movement and not the gray color, the missing hair or the quality of the sound. You can watch a video again before you go to the next one, but you cannot go back to earlier videos.</p>
+<p>Two of the videos have one more question. It is an attention check, and it tells you which number to choose.</p>`;
+const goBack = 'go back to Prolific and select “Stop without completing”';
+
+function ratings(id) {
+  const test = id === 'practice', vids = films(id);
+  return `<div class="page rating">
+  <div class="top"><h1 tabindex="-1">${test ? 'Practice' : `Page ${number(id)} of ${PAGES}`}</h1>
+    <p>${test ? 'These two examples are not part of the study. One is very good and one is very bad.' : 'Watch each video to the end and rate it. You cannot go back to earlier videos.'}</p>
+    ${test ? '' : bar(number(id))}</div>
+  <div class="rate">
+    <div class="player">
+      <div class="screen"><video id="film" playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+        <button class="big" id="big">${PLAY}<span></span></button><div class="wait" id="wait" hidden></div></div>
+      <div class="under"><p class="cap" id="cap" aria-live="polite"></p><button class="again" id="again">Watch again</button></div>
+    </div>
+    <div>${vids.map((v, i) => {
+      const asks = check(id, i), m = marks(id, i), ask = [Q.humanlike, Q.expressive, Q[v.kind]];
+      return `<section class="row"><div class="who"><button class="play" data-play="${i}" aria-label="Play ${label(id, i)}">${PLAY}</button><span>${label(id, i)}</span><b hidden aria-label="rated">✓</b></div>
+      <div class="qq" hidden>${ask.map((q, j) => `<div class="q" role="radiogroup" aria-labelledby="q${i}${j}"><p id="q${i}${j}">${q}</p><div class="five">${five(`${id}/${i}/${j}`, m[j])}</div></div>`).join('')}
+      ${asks ? `<div class="q check" role="radiogroup" aria-labelledby="q${i}3"><p id="q${i}3">This is an attention check. Please choose ${asks}, ${WORDS[asks - 1]}.</p><div class="five">${five(`${id}/${i}/3`, m[3])}</div></div>` : ''}</div>
+      ${test ? `<p class="verdict" hidden>${v.verdict}</p>` : ''}</section>`; }).join('')}
+      <div class="foot"><details><summary>Read the instructions again</summary>${reading}${questions}${ending}</details>
+        <button class="go" data-next>${test ? 'Start the study' : 'Next'}</button></div>
+    </div>
+  </div></div>`;
+}
+
+const VIEW = {
+  welcome: () => `<section class="hello"><div>
+    <h1 tabindex="-1">Rate the movements of an animated face</h1>
+    <p class="lead">This is a research study about how people see the movements of animated faces. You will watch ${VIDEOS} short videos of a gray 3D face in a conversation and answer three questions about each one. It takes about ${MINUTES} minutes, including short breaks.</p>
+    <dl><div><dt>You need</dt><dd>A computer and headphones. Phones and tablets do not work.</dd></div>
+      <div><dt>You are paid</dt><dd>${PAY} through Prolific. We review your answers within 48 hours.</dd></div>
+      <div><dt>Attention checks</dt><dd>There are two. Each one tells you which number to choose.</dd></div>
+      <div><dt>What we keep</dt><dd>Your ratings, your comment if you write one, the time you take, your browser and window size, and your Prolific ID. We do not ask for your name or email.</dd></div>
+      <div><dt>How we use it</dt><dd>For academic research. Only our team can see the Prolific IDs, and we delete them when the research is published. We may share the ratings without the IDs.</dd></div>
+      <div><dt>You can stop</dt><dd>At any time. Close this page and select “Stop without completing” on Prolific. If you want us to delete your answers, send us a message there.</dd></div>
+      <div><dt>Who we are</dt><dd>${TEAM}. You can write to us on Prolific.</dd></div></dl>
+    <label class="agree"><input type="checkbox" id="agree"><span>I am 18 or older, I have read this page, and I agree to take part.</span></label>
+    <div class="two"><button class="go" data-next disabled>Start</button><button class="plain" data-to="no">I do not want to take part</button></div>
+    <p class="say" id="say" aria-live="polite" hidden></p></div>
+    <div class="pic"><img src="face.webp" width="1000" height="1200" alt="A gray 3D head that turns to one side as it speaks"></div></section>`,
+  sound: () => `<div class="page"><h1 tabindex="-1">Check your sound</h1>
+    <p class="lead">Put on your headphones and press the button. You will hear one sentence. If it is too quiet or too loud, change the volume and play it again.</p>
+    <div class="ask"><button class="big" id="voice">${PLAY}<span>Play the sentence</span></button>
+      <h2 id="which">Which sentence did you hear?</h2>
+      <div class="pick" role="radiogroup" aria-labelledby="which">${SENTENCES.map((t, k) => `<label><input type="radio" name="heard" value="${k}">${t}</label>`).join('')}</div>
+      <p class="say" id="say" aria-live="polite"></p></div>
+    <button class="go" data-next disabled>Continue</button></div>`,
+  instructions: () => `<div class="page"><h1 tabindex="-1">What you will do</h1><div class="how"><div>${reading}${questions}${ending}
+      <button class="go" data-next>Go to the practice page</button></div>
+    <div><img src="example.webp" width="560" height="720" alt="A frame of a video: the gray 3D head, and under it two bars, This person and Other person, that show who speaks and when"></div></div></div>`,
+  rest: k => `<div class="page"><h1 tabindex="-1">Time for a short break</h1>
+    <p class="lead">You have finished ${k} of ${PAGES} pages. Rest your eyes for a moment and continue when you are ready.</p>${bar(k)}
+    <button class="go" data-next>Continue</button></div>`,
+  comment: () => `<div class="page"><h1 tabindex="-1">You have rated all the videos</h1>
+    <label for="comment" class="lead">Did anything go wrong, such as a video that stopped or had no sound? You can leave this empty. Please do not write your name.</label>
+    <textarea id="comment" maxlength="1500"></textarea>
+    <button class="go" data-next>Finish</button></div>`,
+  end: () => S.done ? `<section class="bye"><div class="page"><h1 tabindex="-1">Thank you. Your answers are saved.</h1>
+    ${S.code ? `<p>Press the button to go back to Prolific. This completes your submission.</p>
+    <a class="go" id="home" href="https://app.prolific.com/submissions/complete?cc=${encodeURIComponent(S.code)}">Go back to Prolific</a>
+    <p>If the button does not work, enter this code on Prolific: <b>${S.code}</b></p>`
+      : preview ? '<p>This was a preview. Participants get a button here that takes them back to Prolific.</p>' : '<p>We could not load your completion code. Please send us a message on Prolific, and we will approve your submission.</p>'}
+    <h2>What was this study about?</h2>
+    <p>On each page, the six videos had the same sound. In one of them, the face moved as the person really did. In another one, it moved as the same person did at a different moment. In the other four, a computer program made the movements from the conversation. We want to know how people see them.</p>
+    <p><small>The voices and the recorded movements come from the <a href="https://github.com/facebookresearch/seamless_interaction" target="_blank" rel="noopener">Seamless Interaction Dataset</a>, which is shared under the license CC BY-NC 4.0. We changed them for this study.</small></p></div></section>`
+    : `<section class="bye"><div class="page"><h1 tabindex="-1" id="saving">Saving your answers</h1><p id="say" aria-live="polite">Please keep this page open for a moment.</p><button class="go" id="retry" hidden>Try again</button></div></section>`,
+  no: () => `<div class="page"><h1 tabindex="-1">No problem</h1><p class="lead">Please ${goBack} to return your submission. Then you can close this page.</p></div>`,
+  phone: () => `<div class="page"><h1 tabindex="-1">This study needs a computer</h1><p class="lead">Please open it on a laptop or a desktop computer. If you do not have one with you, ${goBack} to return your submission.</p></div>`,
+  lost: () => `<div class="page"><h1 tabindex="-1">Please open this study from Prolific</h1><p class="lead">We could not read your Prolific ID. Go back to Prolific and open the study again from there.</p></div>`
+};
+
+/* the player of a page of ratings */
+let cur = 0, state = 'idle', ended = 0, far = 0, t0 = performance.now(), voice = null, at = '';
+const film = () => $('#film');
+const look = el => el?.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+function waiting() {
+  const w = $('#wait');
+  if (!w || !rates(at)) return;
+  const o = files.get(films(at)[cur].file);
+  w.hidden = !o || !!o.url;
+  if (o && !o.url) w.textContent = `Loading ${label(at, cur)}: ${Math.min(99, Math.round(100 * o.got / o.size))}%`;
+}
+async function pick(i, start) {
+  const id = at, o = file(films(id)[i]);
+  if (i !== cur) ended = 0;
+  cur = S.cur[id] = i; state = start ? 'loading' : 'idle'; far = 0;
+  film().pause(); refresh(); waiting();
+  if (!o.url) await o.ready;
+  if (at !== id || cur !== i) return;
+  const v = film();
+  if (v.dataset.i !== String(i)) { v.src = o.url; v.dataset.i = i; } else if (start) v.currentTime = 0;
+  if (!start) return;
+  ((S.plays[id] ??= [])[i] ??= {n: 0}).n++;
+  keep();
+  try { await v.play(); } catch { if (at === id && cur === i && state === 'loading') { state = 'idle'; refresh(); } }
+}
+function refresh() {
+  const id = at, n = films(id).length, done = rated(id, cur), last = cur === n - 1, busy = state !== 'idle';
+  /* the large button always offers the next thing to do */
+  const offer = state === 'paused' ? cur : busy ? -1 : done && !last ? cur + 1 : !seen(id, cur) && !done ? cur : -1;
+  document.querySelectorAll('.row').forEach((r, i) => {
+    r.classList.toggle('now', i === cur); r.classList.toggle('next', i === (offer < 0 ? cur : offer)); r.classList.toggle('shut', i > cur);
+    r.querySelector('.play').disabled = !(i === cur || i === offer);
+    r.querySelector('.qq').hidden = !(i === cur && (seen(id, i) || free));
+    r.querySelector('b').hidden = !(i < cur && rated(id, i));
+    const v = r.querySelector('.verdict'); if (v) v.hidden = !rated(id, i);
+  });
+  const big = $('#big'), name = label(id, cur);
+  big.hidden = offer < 0; big.dataset.play = offer;
+  big.querySelector('span').textContent = state === 'paused' ? 'Continue' : offer < 0 ? '' : `Play ${label(id, offer)}`;
+  $('#again').hidden = !seen(id, cur) || busy;
+  $('#cap').textContent = busy ? `${name}: watch it to the end` : !done ? seen(id, cur) || free ? `Now rate ${name}` : name : last ? id === 'practice' ? 'Both are rated' : 'All rated. Press “Next”.' : `${name} is rated`;
+  $('[data-next]').disabled = !(complete(id) && !busy) && !free;
+}
+
+/* moving through the session */
+function count() { const t = performance.now(); if (!document.hidden && at) S.ms[at] = (S.ms[at] || 0) + t - t0; t0 = t; }
+function go(id) { const from = at; count(); show(id); if (from && from !== id) forget(from); }
+function show(id) {
+  film()?.pause(); voice?.pause();
+  at = id; t0 = performance.now();
+  if (STEPS.includes(id)) { S.at = id; if (me) keep(); }
+  stage.innerHTML = rates(id) ? ratings(id) : id.startsWith('break-') ? VIEW.rest(number(id)) : VIEW[id]();
+  scrollTo(0, 0); stage.querySelector('h1').focus({preventScroll: true});
+  $('#narrow').classList.toggle('on', rates(id)); $('#jump').value = id;
+  if (rates(id)) {
+    const v = film();
+    v.oncontextmenu = e => e.preventDefault();
+    v.onplaying = () => { state = 'playing'; refresh(); };
+    v.onpause = () => { if (state === 'playing' && !v.ended) { state = 'paused'; refresh(); } };
+    v.onended = () => { state = 'idle'; S.plays[id][cur].end = 1; ended ||= performance.now(); keep(); refresh(); look(document.querySelectorAll('.row')[cur]); };
+    v.onerror = () => { if (v.getAttribute('src')) { files.delete(films(id)[cur].file); delete v.dataset.i; state = 'idle'; refresh(); $('#cap').textContent = 'The video did not load. Press the button to try again.'; } };
+    v.onclick = () => { if (state === 'playing') v.pause(); else if (state === 'paused') v.play(); };
+    /* every video is watched at its own speed and without jumps */
+    v.onratechange = () => { if (v.playbackRate !== 1) v.playbackRate = 1; };
+    v.ontimeupdate = () => { if (!v.seeking) far = Math.max(far, v.currentTime); };
+    v.onseeking = () => { if (v.currentTime > far + 1) v.currentTime = far; };
+    cur = S.cur[id] || 0; ended = 0;
+    pick(cur, false);
+  }
+  /* the videos of this page and of the next one are read ahead, one after the other */
+  (async () => {
+    for (const x of [id, ...STEPS.slice(STEPS.indexOf(id) + 1)].filter(x => x === 'practice' || rates(x) && S.place).slice(0, 2)) for (const f of films(x)) { if (at !== id) return; await file(f).ready; }
+  })();
+  if (id === 'comment') $('#comment').value = S.comment;
+  if (id === 'end' && !S.done) finish();
+}
+async function begin() {                                                            /* only after the consent: nothing is saved before it */
+  const b = $('[data-next]');
+  b.disabled = true; b.textContent = 'One moment';
+  S.agreed ||= new Date().toISOString();
+  try {
+    plan ??= await read();
+    const d = await send({what: 'start'}, 4);
+    if (d.done && !preview) { S.place = d.place; S.done = true; S.code = d.code; return go('end'); }
+    if (!d.answers) return go('sound');
+    S.place = d.place; back(d.answers);
+    const first = Array.from({length: PAGES}, (_, k) => `page-${k + 1}`).find(id => !complete(id));
+    go(first || 'comment');
+  } catch {
+    b.disabled = false; b.textContent = 'Try again';
+    $('#say').hidden = false; $('#say').textContent = 'We cannot reach our server. Check your connection and try again in a minute. If it still does not work, send us a message on Prolific.';
+  }
+}
+async function settle() {                                                           /* who rates which videos is decided after the practice: many people leave before it */
+  const b = $('[data-next]'), says = b.textContent;
+  b.disabled = true; b.textContent = 'One moment';
+  try { S.place = (await send({what: 'place'}, 4)).place; go('page-1'); }
+  catch { b.disabled = false; b.textContent = says; $('#cap').textContent = 'We cannot reach our server. Check your connection and try again.'; }
+}
+function back(a) {                                                                  /* the same person in another browser: what was saved comes back */
+  Object.assign(S, {agreed: a.agreed, tries: a.sound, left: a.left, comment: a.comment, ms: Object.fromEntries(Object.entries(a.seconds).map(([k, v]) => [k, v * 1000]))});
+  const put = (id, i, [x, y, z, n, s]) => { (S.marks[id] ??= [])[i] = [x, y, z]; (S.plays[id] ??= [])[i] = {n, end: 1}; (S.secs[id] ??= [])[i] = s; S.cur[id] = Math.max(S.cur[id] || 0, i); };
+  a.practice.forEach((line, i) => put('practice', i, line));
+  for (const [k, letter, , , ...line] of a.ratings) put(`page-${k}`, LETTERS.indexOf(letter), line);
+  for (const [k, letter, , x] of a.checks) S.marks[`page-${k}`][LETTERS.indexOf(letter)][3] = x;
+}
+async function finish() {
+  count();
+  try { const d = await save(true, 5); S.done = true; S.code = d.code || ''; keep(); if (at === 'end') show('end'); }
+  catch { if (at !== 'end') return; $('#saving').textContent = 'Your answers are not saved yet'; $('#say').textContent = 'We cannot reach our server. Please keep this page open, check your connection and try again.'; $('#retry').hidden = false; }
+}
+function leave() {
+  const id = at;
+  if (id === 'welcome') return begin();
+  if (id === 'practice' && !S.place) return settle();
+  if (id === 'sound' && !free) {
+    S.tries++; keep();
+    if (+($('[name=heard]:checked')?.value ?? -1) !== HEARD) { $('#say').textContent = 'That is not the sentence. Play it again and listen.'; return; }
+  }
+  if (id.startsWith('page-') && complete(id)) { count(); save(false, 3).catch(() => {}); }       /* if it fails, the next one saves everything again */
+  go(STEPS[STEPS.indexOf(id) + 1]);
+}
+
+stage.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  if (b.dataset.play && state === 'paused' && +b.dataset.play === cur) film().play();
+  else if (b.dataset.play) { if (state === 'idle') pick(+b.dataset.play, true); }
+  else if (b.id === 'again') pick(cur, true);
+  else if (b.id === 'voice') { voice ??= new Audio('sentence.m4a'); voice.currentTime = 0; voice.play().catch(() => {}); $('#say').textContent = ''; }
+  else if (b.id === 'retry') { b.hidden = true; $('#saving').textContent = 'Saving your answers'; $('#say').textContent = 'Please keep this page open for a moment.'; finish(); }
+  else if (b.dataset.to) go(b.dataset.to);
+  else if ('next' in b.dataset) leave();
+});
+stage.addEventListener('change', e => {
+  const x = e.target, m = /^(practice|page-\d)\/(\d)\/(\d)$/.exec(x.name || '');
+  if (m) {
+    const [, id, i, j] = m, was = rated(id, +i);
+    marks(id, +i)[+j] = +x.value;
+    if (ended) (S.secs[id] ??= [])[+i] = Math.round((performance.now() - ended) / 100) / 10;
+    keep(); refresh();
+    if (!was && complete(id)) look($('.foot'));
+  } else if (x.id === 'agree') $('[data-next]').disabled = !x.checked;
+  else if (x.name === 'heard') { $('[data-next]').disabled = false; $('#say').textContent = ''; }
+});
+stage.addEventListener('input', e => { if (e.target.id === 'comment') { S.comment = e.target.value; keep(); } });
+document.addEventListener('visibilitychange', () => {
+  const t = performance.now();
+  if (document.hidden && at) {
+    S.ms[at] = (S.ms[at] || 0) + t - t0;
+    if (rates(at)) { S.left++; film()?.pause(); }                                   /* a video does not go on while nobody looks at it */
+    if (me) keep();
+  }
+  t0 = t;
+  here();
+});
+
+/* the bar of a preview: jump to any page, and rate without watching */
+if (preview) {
+  $('#bar').hidden = false;
+  $('#jump').innerHTML = [...STEPS, 'no', 'phone', 'lost'].map(s => `<option value="${s}">${({no: 'does not take part', phone: 'on a phone', lost: 'not from Prolific'})[s] || s.replace('-', ' ')}</option>`).join('');
+  $('#jump').onchange = async e => { const to = e.target.value; plan ??= await read(); S.place ||= 1; S.done = to === 'end'; go(to); };
+  $('#free').onclick = () => { free = !free; $('#free').setAttribute('aria-pressed', free); if (rates(at)) refresh(); };
+  $('#anew').onclick = () => { S.done = true; try { localStorage.removeItem(SHELF); localStorage.removeItem('faces-preview'); } catch { /* nothing was kept */ } location.reload(); };
+}
+
+const phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches || Math.max(screen.width, screen.height) < 900;
+if (S.agreed) { try { plan = await read(); } catch { S.at = 'welcome'; } }
+show(!me ? 'lost' : phone && !S.place ? 'phone' : S.at);
+here();
+})();
+</script>
+<noscript><p style="padding:40px;font-size:19px">This study needs JavaScript. Please turn it on and open the page again.</p></noscript>
+</body>
+</html>
